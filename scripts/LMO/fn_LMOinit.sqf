@@ -72,8 +72,10 @@
 	LMO_HVTrunDist = LMO_HVTescRng + 50;					//Distance HVT runs once spooked
 	LMO_HVTchaseRng = 150;									//Distance from players to HVT to prevent escape once HVT leaves escape radius (LMO_HVTescRng)
 	LMO_HVTallowRunner = true;								//Enable or disable HVT Runner chance
+	LMO_HVTgunChance = 0.5;									//Chance for HVT to be armed instead of running
 	LMO_HVTrunnerOnly = false;								//HVTs will all be runners (unarmed)
 	LMO_HVTqrfChance = 0.3;									//Chance for QRF to spawn for HVT (1 = 100%)
+	LMO_HVTgrpMoveChance = 0.3;								//Chance for each unit in HVT's group to enable movement instead of staying garrisoned
 
 	//Cache Params
 	LMO_CacheModel = "Box_FIA_Wps_F";						//Model used for Cache
@@ -113,6 +115,7 @@
 		true,		//Capture or Kill HVT
 		true		//Destroy or Secure Cache
 	];
+	LMO_NegativeIntel = true;								//Allows intelligence points to fall into negative values
 	LMO_HR_Lose_CivRep = KP_liberation_cr_kill_penalty;		//Hostage Rescue Killed Civilian Reputation Lose
 	LMO_HVT_Lose_Intel = 20;								//HVT Escaped Intelligence Lose
 	LMO_Cache_Lose_Alert = 20;								//Cache Lost Enemy Readiness Lose
@@ -363,7 +366,11 @@
 		"Land_SCF_01_heap_bagasse_F",
 		"Land_SCF_01_heap_sugarcane_F",
 		"Land_SCF_01_generalBuilding_F",
-		"Land_SCF_01_clarifier_F"
+		"Land_SCF_01_clarifier_F",
+
+		//CUP
+		"Land_A_Crane_02a",
+		"Land_A_Crane_02b"
 	];
 
 //-----------------------------------------//
@@ -382,15 +389,15 @@ LMO_objBlacklist = [];
 //Only runs for Server and HC Environments
 if !(isDedicated || (isServer && hasInterface)) exitWith {};
 
-diag_log "[LMO] Initializing LMO on server.";
+diag_log text "[LMO] Initializing LMO on server.";
 
 //Checks if VCOM is loaded
 if (!Vcm_ActivateAI || isNil "Vcm_ActivateAI") then {
 	LMO_VCOM_On = false;
-	diag_log "[LMO] VCOM is not enabled.";
+	diag_log text "[LMO] VCOM is not enabled.";
 } else {
 	LMO_VCOM_On = true;
-	diag_log "[LMO] VCOM is enabled.";
+	diag_log text "[LMO] VCOM is enabled.";
 };
 
 [] call LMO_fn_missionCheck;

@@ -37,8 +37,8 @@ switch (_num) do {
 	//Combat Readiness
 	case 0:{
 		//Add
-		if (_bool == true) then {
-			if (((LMO_Penalties select 0) == true) && ((LMO_Penalties select _mType) == true)) then {
+		if (_bool) then {
+			if ((LMO_Penalties select 0) && (LMO_Penalties select _mType)) then {
 				combat_readiness = combat_readiness + LMO_Cache_Lose_Alert;
 				[format ["[Reward] Alert level increased by %1, new Alert level is %2.", LMO_Cache_Lose_Alert, combat_readiness],LMO_Debug] call LMO_fn_rptSysChat;
 			} else {
@@ -48,7 +48,7 @@ switch (_num) do {
 
 		//Subtract
 		if (_bool == false) then {
-			if (LMO_TST == true && LMO_TimeSenRNG <= LMO_TSTchance) then {
+			if (LMO_TST && LMO_TimeSenRNG <= LMO_TSTchance) then {
 				combat_readiness = combat_readiness - (_value * LMO_TST_Reward);
 				if (combat_readiness < 0) then {combat_readiness = 0};
 				[format ["[Reward] Alert level reduced by %1 (TST), new Alert level is %2.", (_value * LMO_TST_Reward), combat_readiness],LMO_Debug] call LMO_fn_rptSysChat;
@@ -64,8 +64,8 @@ switch (_num) do {
 	case 1:{
 
 		//Add
-		if (_bool == true) then {
-			if (LMO_TST == true && LMO_TimeSenRNG <= LMO_TSTchance) then {
+		if (_bool) then {
+			if (LMO_TST && LMO_TimeSenRNG <= LMO_TSTchance) then {
 				resources_intel = resources_intel + (round (_value * LMO_TST_Reward));
 				[format ["[Reward] Intelligence increased by %1 (TST), new Intelligence is %2", (round (_value * LMO_TST_Reward)), resources_intel],LMO_Debug] call LMO_fn_rptSysChat;
 			} else {
@@ -76,11 +76,18 @@ switch (_num) do {
 
 		//Subtract
 		if (_bool == false) then {
-			if (((LMO_Penalties select 0) == true) && ((LMO_Penalties select _mType) == true)) then {
-				resources_intel = resources_intel - _value;
-				[format ["[Reward] Intelligence decreased by %1, new Intelligence is %2", _value, resources_intel],LMO_Debug] call LMO_fn_rptSysChat;
+			if ((LMO_Penalties select 0) && (LMO_Penalties select _mType) then {
+				private _newIntel = resources_intel - _value;
+				if (!LMO_NegativeIntel && (_newIntel < 0)) then {
+					resources_intel = 0;
+					[format ["[Reward] Negative Intelligence is disabled, cannot go below 0. Attempted to decreased by %1, new Intelligence is %2", _value, resources_intel],LMO_Debug] call LMO_fn_rptSysChat;
+
+				} else {
+					resources_intel = _newIntel;
+					[format ["[Reward] Intelligence decreased by %1, new Intelligence is %2", _value, resources_intel],LMO_Debug] call LMO_fn_rptSysChat;
+				};
 			} else {
-				["[Reward] LMO Penalties disabled for this mission, alert level is unchanged.",LMO_Debug] call LMO_fn_rptSysChat;
+				["[Reward] LMO Penalties disabled for this mission, intelligence is unchanged.",LMO_Debug] call LMO_fn_rptSysChat;
 			};
 		};
 	};
@@ -89,8 +96,8 @@ switch (_num) do {
 	case 2:{
 		
 		//Add
-		if (_bool == true) then {
-			if (LMO_TST == true && LMO_TimeSenRNG <= LMO_TSTchance) then {
+		if (_bool) then {
+			if (LMO_TST && LMO_TimeSenRNG <= LMO_TSTchance) then {
 				private _finalReward = round (_value * LMO_TST_Reward);
 				[_finalReward] call F_cr_changeCR;
 				[format ["[Reward] CivRep increased by %1 (TST), new CivRep is %2", _finalReward, KP_liberation_civ_rep],LMO_Debug] call LMO_fn_rptSysChat;
@@ -102,7 +109,7 @@ switch (_num) do {
 
 		//Subtract
 		if (_bool == false) then {
-			if (((LMO_Penalties select 0) == true) && ((LMO_Penalties select 1) == true)) then {
+			if ((LMO_Penalties select 0) && (LMO_Penalties select 1)) then {
 				//Deduct Civilian reputation as defined in kp_liberation_config.sqf
 				[_value, true] call F_cr_changeCR;
 				[format ["[Reward] CivRep deducted by %1, new CivRep is %2", _value, KP_liberation_civ_rep],LMO_Debug] call LMO_fn_rptSysChat;
@@ -122,7 +129,7 @@ switch (_num) do {
 		private _fobStorageSort = [];
 
 		//Generates values based on TST
-		if (LMO_TST == true && LMO_TimeSenRNG <= LMO_TSTchance) then {
+		if (LMO_TST && LMO_TimeSenRNG <= LMO_TSTchance) then {
 			
 			if (_cSupply isEqualType []) then {
 				_cSupply = round ((_cSupply call BIS_fnc_randomInt) * LMO_TST_Reward);

@@ -37,7 +37,7 @@ if (LMO_Debug_Mkr) then {
 };
 
 //Empty contents of Cache
-if (LMO_CacheEmpty == true) then {
+if (LMO_CacheEmpty) then {
 	clearItemCargoGlobal _cache;
 	clearWeaponCargoGlobal _cache;
 	clearMagazineCargoGlobal _cache;
@@ -45,7 +45,7 @@ if (LMO_CacheEmpty == true) then {
 };
 
 //Add explosives to cache
-if (LMO_CacheItems == true) then {
+if (LMO_CacheItems) then {
 	{
 		_cache addItemCargoGlobal [(_x select 0), (_x select 1)];
 	} forEach LMO_CacheItemArray;

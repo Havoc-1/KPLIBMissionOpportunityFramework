@@ -21,7 +21,7 @@ switch (_mType) do {
 	};
 };
 
-diag_log format ["[LMO] [%1] %2", _mis, _str];
+diag_log text format ["[LMO] [%1] %2", _mis, _str];
 
 if (_sysChat) then {
 	systemChat format ["[LMO] [%1] %2", _mis, _str];

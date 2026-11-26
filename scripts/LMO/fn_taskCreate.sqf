@@ -79,7 +79,7 @@ switch (_missionType) do {
 [GRLIB_side_friendly, ["_taskMisMO", "_taskMO"], [format ["%2 <marker name ='LMO_MkrName'>%1</marker>. %3",LMO_MkrText, _taskDesc select 0, _taskDesc select 1], _taskTitle, _taskIcon], objNull, 1, 3, false] call BIS_fnc_taskCreate;																						
 ["_taskMisMO",_taskIcon] call BIS_fnc_taskSetType;
 
-if (LMO_TST == true && LMO_TimeSenRNG <= LMO_TSTchance) then {
+if (LMO_TST && LMO_TimeSenRNG <= LMO_TSTchance) then {
 	["LMOTaskOutcomeO", [_notifTitle, _notifIcon]] remoteExec ["BIS_fnc_showNotification"];
 } else {
 	["LMOTask", [_notifTitle, _notifIcon]] remoteExec ["BIS_fnc_showNotification"];

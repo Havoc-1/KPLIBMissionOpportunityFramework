@@ -4,36 +4,30 @@
  *
  *	Arguments: None
  *
- *	Return Value: None
+ *	Return Value:
+*		0: True if HVT is a runner, false if shooter <BOOL>
  *
  *	Example:
- *		[] call LMO_fn_hvtRunner;
+ *		_isRunner = [] call LMO_fn_hvtRunner;
  */
 
-private _hvtRunner = random 1;
+private _isRunner = ((random 1) < LMO_HVTgunChance);
 
-if (_hvtRunner < 0.5 || LMO_HVTrunnerOnly == true) then {
+if (_isRunner || LMO_HVTrunnerOnly) then {
 
 	["HVT is a runner.",LMO_DebugFull] call LMO_fn_rptSysChat;
 
 	//HVT's group has a chance to start moving
 	{
 		_doMove = random 1;
-		if (_doMove <= 0.3) then {
-		_x enableAI "PATH";
-		};
+		if (_doMove <= LMO_HVTgrpMoveChance) then {_x enableAI "PATH"};
 	}forEach units group _hvt;
-
-	private _hvtRunnerGrp = createGroup east;
 	
 	//HVT Runner
+	private _hvtRunnerGrp = createGroup east;
 	[_hvt] joinSilent _hvtRunnerGrp;
 	_hvtRunnerGrp deleteGroupWhenEmpty true;
-	
-	if (LMO_VCOM_On == true) then {
-		_hvtRunnerGrp setVariable ["VCM_NOFLANK",true];
-	};
-	
+	if (LMO_VCOM_On) then {_hvtRunnerGrp setVariable ["VCM_NOFLANK",true]};
 	removeAllWeapons _hvt;
 
 	//WaitUntil HVT is spooked
@@ -55,8 +49,9 @@ if (_hvtRunner < 0.5 || LMO_HVTrunnerOnly == true) then {
 					(_this select 0) params ["_hvt"];
 					if (_hvt getVariable ["ace_captives_isSurrendering", true] || _hvt getVariable ["ace_captives_isHandcuffed", false]) then {
 						_hvt setBehaviour "CARELESS";
-						_surInRngWest = ((_hvt nearEntities [["CAManBase","LandVehicle"],LMO_HVTrunSurRng]) select {side _x == GRLIB_side_friendly}) select {!(currentWeapon _x == "")};
-						_surInRngEast = ((_hvt nearEntities [["CAManBase","LandVehicle"],LMO_HVTrunSurRng]) select {side _x == GRLIB_side_enemy}) select {!(currentWeapon _x == "")};
+						_nearbyHvt = _hvt nearEntities [["CAManBase","LandVehicle"],LMO_HVTrunSurRng];
+						_surInRngWest = _nearbyHvt select {side _x == GRLIB_side_friendly && !(currentWeapon _x == "")};
+						_surInRngEast = _nearbyHvt select {side _x == GRLIB_side_enemy && !(currentWeapon _x == "")};
 						if (count _surInRngWest > count _surInRngEast && (_hvt call BIS_fnc_enemyDetected)) exitWith {
 							[_hvt, true] call ace_captives_fnc_setSurrendered;
 							[_hvt, LMO_qrfOutfit, LMO_HVTqrfChance, LMO_qrfSqdMultiply, LMO_qrfSplit, LMO_qrfPlayerRng,LMO_qrfSqdSpawnDist] call LMO_fn_qrfSpawner;
@@ -79,11 +74,11 @@ if (_hvtRunner < 0.5 || LMO_HVTrunnerOnly == true) then {
 							[_this select 1] call CBA_fnc_removePerFrameHandler;
 						};
 						
-						_targetsList = [];
-						_movePos = [];
 						_targetsInRange = ((_hvt nearEntities [["CAManBase","LandVehicle"],LMO_HVTrunSearchRng]) select {side _x == GRLIB_side_friendly}) select {!(currentWeapon _x == "")};
+						_targetsList = [];
 						_targetsList append _targetsInRange;
 						_hvt setBehaviour "CARELESS";
+						_movePos = [];
 						_angDeg = nil;
 						_targetDir = 0;
 						_targetGetDir = 0;
@@ -96,16 +91,17 @@ if (_hvtRunner < 0.5 || LMO_HVTrunnerOnly == true) then {
 
 						//HVT Run Direction
 						_angDeg = _hvt getVariable "LMO_AngDeg";
+						_hvtPos = getPos _hvt;
 						if (count _targetsInRange == 0 || _targetDir == 0) then {
 							if (isNil "_angDeg") then {
 								_angDeg = random 360;
-								_movePos = [getPos _hvt, LMO_HVTrunDist, _angDeg] call BIS_fnc_relPos;
+								_movePos = [_hvtPos, LMO_HVTrunDist, _angDeg] call BIS_fnc_relPos;
 
 								if (surfaceIsWater _movePos) then {
 									_defaultPos = _movePos;
-									_movePos = [getPos _hvt,(LMO_HVTrunDist - 30),LMO_HVTrunDist,0,0,0,0,[],_defaultPos] call BIS_fnc_findSafePos;
-									_hvt setVariable ["LMO_AngDeg",(getPos _hvt) getDir _movePos];
-									[format ["HVT movePos is in water, adjusting running direction to %1", round((getPos _hvt) getDir _movePos)], LMO_Debug] call LMO_fn_rptSysChat;
+									_movePos = [_hvtPos,(LMO_HVTrunDist - 30),LMO_HVTrunDist,0,0,0,0,[],_defaultPos] call BIS_fnc_findSafePos;
+									_hvt setVariable ["LMO_AngDeg",_hvtPos getDir _movePos];
+									[format ["HVT movePos is in water, adjusting running direction to %1", round(_hvtPos getDir _movePos)], LMO_Debug] call LMO_fn_rptSysChat;
 								} else {
 									_hvt setVariable ["LMO_AngDeg",_angDeg];
 								};
@@ -115,18 +111,18 @@ if (_hvtRunner < 0.5 || LMO_HVTrunnerOnly == true) then {
 								
 							} else {
 								_angDeg = _hvt getVariable "LMO_AngDeg";
-								_movePos = [getPos _hvt, LMO_HVTrunDist, _angDeg] call BIS_fnc_relPos;
+								_movePos = [_hvtPos, LMO_HVTrunDist, _angDeg] call BIS_fnc_relPos;
 
 								if (surfaceIsWater _movePos) then {
 									_defaultPos = _movePos;
-									_movePos = [getPos _hvt,(LMO_HVTrunDist - 30),LMO_HVTrunDist,0,0,0,0,[],_defaultPos] call BIS_fnc_findSafePos;
+									_movePos = [_hvtPos,(LMO_HVTrunDist - 30),LMO_HVTrunDist,0,0,0,0,[],_defaultPos] call BIS_fnc_findSafePos;
 									if (_movePos isEqualType 0) then {
-										_movePos = [getPos _hvt, LMO_HVTrunDist, (_angDeg + (selectRandom [90,(-90)]))] call BIS_fnc_relPos;
+										_movePos = [_hvtPos, LMO_HVTrunDist, (_angDeg + (selectRandom [90,(-90)]))] call BIS_fnc_relPos;
 										["No valid position found due to water. Attempting to adjust.", LMO_Debug] call LMO_fn_rptSysChat;
 									};
-									_hvt setVariable ["LMO_AngDeg",(getPos _hvt) getDir _movePos];
-									_angDeg = (getPos _hvt) getDir _movePos;
-									[format ["HVT movePos is in water, adjusting running direction to %1", ((getPos _hvt) getDir _movePos)], LMO_Debug] call LMO_fn_rptSysChat;
+									_hvt setVariable ["LMO_AngDeg",_hvtPos getDir _movePos];
+									_angDeg = _hvtPos getDir _movePos;
+									[format ["HVT movePos is in water, adjusting running direction to %1", (_hvtPos getDir _movePos)], LMO_Debug] call LMO_fn_rptSysChat;
 								};
 								
 								group _hvt move _movePos;
@@ -135,24 +131,24 @@ if (_hvtRunner < 0.5 || LMO_HVTrunnerOnly == true) then {
 							};
 						} else {	
 							_angDeg = ((_targetDir/count _targetsInRange) + 180) % 360;
-							_movePos = [getPos _hvt, LMO_HVTrunDist, _angDeg] call BIS_fnc_relPos;
+							_movePos = [_hvtPos, LMO_HVTrunDist, _angDeg] call BIS_fnc_relPos;
 
 							if (surfaceIsWater _movePos) then {
 								
-								private _bList = [[([getPos _hvt, LMO_HVTrunDist, (_targetDir/count _targetsInRange)] call BIS_fnc_relPos), LMO_HVTrunDist*1.5]];
+								private _bList = [[([_hvtPos, LMO_HVTrunDist, (_targetDir/count _targetsInRange)] call BIS_fnc_relPos), LMO_HVTrunDist*1.5]];
 								{
-									_bList pushBack [([getPos _hvt, LMO_HVTrunDist, _hvt getDir _x] call BIS_fnc_relPos), 150];
+									_bList pushBack [([_hvtPos LMO_HVTrunDist, _hvt getDir _x] call BIS_fnc_relPos), 150];
 								}forEach _targetsInRange;
 
 								_defaultPos = _movePos;
-								_movePos = [getPos _hvt,(LMO_HVTrunDist - 30),LMO_HVTrunDist,0,0,0,0,_bList,_defaultPos] call BIS_fnc_findSafePos;
+								_movePos = [_hvtPos,(LMO_HVTrunDist - 30),LMO_HVTrunDist,0,0,0,0,_bList,_defaultPos] call BIS_fnc_findSafePos;
 								if (_movePos isEqualType 0) then {
-									_movePos = [getPos _hvt, LMO_HVTrunDist, (_angDeg + (selectRandom [90,(-90)]))] call BIS_fnc_relPos;
+									_movePos = [_hvtPos, LMO_HVTrunDist, (_angDeg + (selectRandom [90,(-90)]))] call BIS_fnc_relPos;
 									["No valid position found due to water. Attempting to adjust.", LMO_Debug] call LMO_fn_rptSysChat;
 								};
 								_hvt setVariable ["LMO_AngDeg",(_hvt getDir _movePos)];
-								_angDeg = (getPos _hvt) getDir _movePos;
-								[format ["HVT movePos is in water, adjusting running direction to %1", ((getPos _hvt) getDir _movePos)], LMO_Debug] call LMO_fn_rptSysChat;
+								_angDeg = _hvtPos getDir _movePos;
+								[format ["HVT movePos is in water, adjusting running direction to %1", (_hvtPos getDir _movePos)], LMO_Debug] call LMO_fn_rptSysChat;
 								[format ["Targets in Range: %1", count _bList], LMO_Debug] call LMO_fn_rptSysChat;
 							};
 
@@ -177,3 +173,5 @@ if (_hvtRunner < 0.5 || LMO_HVTrunnerOnly == true) then {
 } else {
 	["HVT is armed.",LMO_DebugFull] call LMO_fn_rptSysChat;
 };
+
+_isRunner;

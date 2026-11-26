@@ -52,19 +52,19 @@ params ["_unit","_eq"];
 		params ["_unit","_eq"];
 		_eq params ["_outfit",["_bools",[true,true,true,true,true,true,true]],["_empty",[false,false,false]]];
 		
-		if (_bools select 0 == true) then {
-			if ((random ((count (_outfit select 0)) + 1)) <= 1 && ((_empty select 0) == true)) then {
+		if (_bools select 0) then {
+			if ((random ((count (_outfit select 0)) + 1)) <= 1 && (_empty select 0)) then {
 				removeHeadgear _unit;
 			} else {
 				removeHeadgear _unit;
 				if (count (_outfit select 0) > 0) then {_unit addHeadGear selectRandom (_outfit select 0)};
 			};
 		};
-		if (_bools select 1 == true) then {
+		if (_bools select 1) then {
 			removeGoggles _unit;
 			if (count (_outfit select 1) > 0) then {_unit addGoggles selectRandom (_outfit select 1)};
 		};
-		if (_bools select 2 == true) then {
+		if (_bools select 2) then {
 			_vestItems = vestItems _unit;
 			removeVest _unit;
 			if (count (_outfit select 2) > 0) then {
@@ -72,7 +72,7 @@ params ["_unit","_eq"];
 				{if (_unit canAddItemToVest _x) then {_unit addItemToVest _x}}forEach _vestItems;
 			};
 		};
-		if (_bools select 3 == true) then {
+		if (_bools select 3) then {
 			_uniItems = uniformItems _unit;
 			removeUniform _unit;
 			if (count (_outfit select 3) > 0) then { 
@@ -87,9 +87,9 @@ params ["_unit","_eq"];
 				] call CBA_fnc_waitAndExecute;
 			};
 		};
-		if (_bools select 4 == true) then {
+		if (_bools select 4) then {
 			_bpkItems = backpackItems _unit;
-			if ((random ((count (_outfit select 4)) + 1)) <= 1 && ((_empty select 1) == true)) then {
+			if ((random ((count (_outfit select 4)) + 1)) <= 1 && (_empty select 1)) then {
 				removeBackpack _unit;
 			} else {
 				removeBackpack _unit;
@@ -106,8 +106,8 @@ params ["_unit","_eq"];
 				};
 			};
 		};
-		if (_bools select 5 == true) then {
-			if ((random ((count (_outfit select 5)) + 1)) <= 1 && ((_empty select 2) == true)) then {
+		if (_bools select 5) then {
+			if ((random ((count (_outfit select 5)) + 1)) <= 1 && (_empty select 2)) then {
 				_unit unassignItem hmd _unit;
 			} else {
 				if (count (_outfit select 5) > 0) then {
@@ -115,7 +115,7 @@ params ["_unit","_eq"];
 				};
 			};
 		};
-		if (_bools select 6 == true) then {
+		if (_bools select 6) then {
 			removeAllWeapons _unit;
 			if (count (_outfit select 6) > 0) then {
 				_Weap = selectRandom (_outfit select 6);

@@ -73,7 +73,7 @@ private _enyUnits = [] call LMO_fn_garSpawner;
 						_hostage addEventHandler ["SlotItemChanged",{
 							params ["_unit","_name","_slot","_assigned"];
 							private _hasBomb = _unit getVariable ["LMO_hasBomb", false];
-							if ((_name == LMO_HRbombVest) && (_hasBomb == true) && !_assigned) then {
+							if ((_name == LMO_HRbombVest) && _hasBomb && !_assigned) then {
 								[
 									{
 										params ["_unit"];
@@ -92,7 +92,7 @@ private _enyUnits = [] call LMO_fn_garSpawner;
 						_hostage addEventHandler ["Killed",{
 							params ["_unit", "_killer", "_instigator", "_useEffects"];
 							private _hasBomb = _unit getVariable ["LMO_hasBomb", false];
-							if ((!alive _unit) && (_hasBomb == true)) then {
+							if ((!alive _unit) && _hasBomb) then {
 								playSound3D ["a3\sounds_f\weapons\mines\mech_trigger_2.wss", _unit];
 								[
 									{
@@ -128,7 +128,7 @@ private _enyUnits = [] call LMO_fn_garSpawner;
 									{
 										(_this select 0) params ["_hostage","_beepTimer"];
 										private _hasBomb = _hostage getVariable ["LMO_hasBomb", false];
-										if (alive _hostage && LMO_mTimer <= _beepTimer && _hasBomb == true) then {
+										if (alive _hostage && LMO_mTimer <= _beepTimer && _hasBomb) then {
 											playSound3D ["a3\sounds_f\sfx\beep_target.wss", _hostage];
 										} else {
 											[_this select 1] call CBA_fnc_removePerFrameHandler;
@@ -168,8 +168,8 @@ private _enyUnits = [] call LMO_fn_garSpawner;
 						"Disarm Bomb Vest",
 						"\a3\ui_f\data\IGUI\Cfg\holdactions\holdAction_unloaddevice_ca.paa",
 						"\a3\ui_f\data\IGUI\Cfg\holdactions\holdAction_unloaddevice_ca.paa",
-						format ["(_this distance _target < 3) && (alive _target) && (cursorObject == _target) && ((_target getVariable 'LMO_hasBomb') == true)"+"%1",_bombCond],
-						format ["(_caller distance _target < 3) && (alive _target) && ((_target getVariable 'LMO_hasBomb') == true)"+"%1",_bombCond2],
+						format ["(_this distance _target < 3) && (alive _target) && (cursorObject == _target) && (_target getVariable 'LMO_hasBomb')"+"%1",_bombCond],
+						format ["(_caller distance _target < 3) && (alive _target) && (_target getVariable 'LMO_hasBomb')"+"%1",_bombCond2],
 						{
 							_caller playMoveNow "Acts_carFixingWheel";
 							playSound3D ["a3\sounds_f\characters\stances\rifle_to_launcher.wss", _target];

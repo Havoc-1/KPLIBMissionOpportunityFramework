@@ -18,21 +18,21 @@
  *		[_hvt, LMO_qrfOutfit] call LMO_fn_qrfSpawner;
  */
 
-params ["_pos",["_outfit",LMO_qrfOutfit],["_c",1],["_m",0],["_split",0.5],["_playerRng",500],["_dist",[300,350]]];
+params ["_pos",["_outfit",LMO_qrfOutfit],["_spawnChance",1],["_multiplier",0],["_split",0.5],["_playerRng",500],["_dist",[300,350]]];
 
 if ( _pos isEqualType objNull) then {
 	_posObj = _pos;
 	_pos = getPos _posObj;
 };
 
-if (random 1 <= _c) then {
+if (random 1 <= _spawnChance) then {
 
 	["QRF spawner initialized.",LMO_Debug] call LMO_fn_rptSysChat;
 
 	private _sqdOrbat = [];
 	_sqdOrbat append LMO_Orbat;
 
-	private _sqdMultiply = _m*(count ((nearestObjects [_pos, ["CAManbase", "LandVehicle"], _playerRng]) select {side _x == GRLIB_side_friendly}));
+	private _sqdMultiply = _multiplier*(count ((nearestObjects [_pos, ["CAManbase", "LandVehicle"], _playerRng]) select {side _x == GRLIB_side_friendly}));
 	private _sqdSize = round ((LMO_sqdSize call BIS_fnc_randomInt)+_sqdMultiply);
 
 	//Scales squad size
@@ -151,7 +151,7 @@ if (random 1 <= _c) then {
 										};
 										_sqd2Orbat joinSilent _enyUnits2;
 										
-										if (LMO_VCOM_On == true) then {
+										if (LMO_VCOM_On) then {
 											_enyUnits setVariable ["VCM_NORESCUE",true];
 											_enyUnits2 setVariable ["VCM_NORESCUE",true];
 										};
@@ -187,7 +187,7 @@ if (random 1 <= _c) then {
 
 								[_enyUnits,_pos] call LMO_fn_qrfAttackDel;
 								
-								if (LMO_VCOM_On == true) then {
+								if (LMO_VCOM_On) then {
 									_enyUnits setVariable ["VCM_NORESCUE",true];
 								};
 							};

@@ -17,12 +17,13 @@ params ["_enyUnits"];
 			{
 				_unit = _x;
 				_removeVar = _unit getVariable "LMO_removeThrow";
-				if (insideBuilding _unit == 1 && (isNil "_removeVar")) then {
+				_isInside = insideBuilding _unit;
+				if (_isInside isEqualTo 1 && (isNil "_removeVar")) then {
 					_throwItems = [];
 					_inv = magazinesAmmo _unit;
 					//Adds throwables to _throwItems array
 					{
-						if (((_x select 0) call BIS_fnc_isThrowable) == true) then {
+						if ((_x select 0) call BIS_fnc_isThrowable) then {
 						_throwItems pushback _x;
 						};
 					}forEach _inv;
@@ -31,7 +32,7 @@ params ["_enyUnits"];
 					_unit setVariable ["LMO_Throwables", _throwItems];
 					{_unit removeMagazines (_x select 0)}forEach _throwItems;
 				};
-				if (insideBuilding _unit == 0 && ((_unit getVariable ["LMO_removeThrow", false]) == true)) then {
+				if (_isInside isEqualTo 0 && (_unit getVariable ["LMO_removeThrow", false])) then {
 					{_unit addMagazines _x}forEach (_unit getVariable "LMO_Throwables");
 					_unit setVariable ["LMO_removeThrow", nil];
 					_unit setVariable ["LMO_Throwables", nil];

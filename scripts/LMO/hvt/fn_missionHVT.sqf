@@ -51,15 +51,16 @@ private _enyUnits = [] call LMO_fn_garSpawner;
 		] call CBA_fnc_waitAndExecute;
 
 		//Runner HVT Chance
-		if (LMO_HVTallowRunner == true || LMO_HVTrunnerOnly == true) then {
-			[] call LMO_fn_hvtRunner;
+		_isRunner = false;
+		if (LMO_HVTallowRunner || LMO_HVTrunnerOnly) then {
+			_isRunner = [] call LMO_fn_hvtRunner;
 		};
 		
 		//Mission Outcome Checker
-		[format ["HVT: %1, Pos: %2.", _hvt, position _hvt],LMO_DebugFull] call LMO_fn_rptSysChat;
+		[format ["HVT: %1, Pos: %2. isRunner: %3", _hvt, position _hvt, _isRunner],LMO_DebugFull] call LMO_fn_rptSysChat;
 		[
 			{
-				(_this select 0) params ["_hvt","_enyUnits","_tasks"];
+				(_this select 0) params ["_hvt","_enyUnits","_tasks","_isRunner"];
 				private _missionState = 0;
 				if (LMO_active) then {
 
@@ -115,10 +116,10 @@ private _enyUnits = [] call LMO_fn_garSpawner;
 						//if HVT is dead, mission timer not expired
 						if ((alive _hvt && LMO_mTimer > 0 && (_hvt distance2D position LMO_spawnBldg > LMO_bRadius * 0.8) && (_hvt getVariable ["ace_captives_isHandcuffed", false])) || (!alive _hvt && (LMO_mTimer > 0))) then {
 							
-							if (_hvtRunner < 0.5 || LMO_HVTrunnerOnly == true) then {
+							if (_isRunner || LMO_HVTrunnerOnly) then {
 								deleteGroup _hvtRunnerGrp;
 								_hvt setVariable ["LMO_AngDeg",nil];
-								["Deleteing HVT Runner group, setting LMO_AngDeg to nil.",LMO_DebugFull] call LMO_fn_rptSysChat;
+								["Deleting HVT Runner group, setting LMO_AngDeg to nil.",LMO_DebugFull] call LMO_fn_rptSysChat;
 							};
 
 							switch (alive _hvt) do {
@@ -161,7 +162,7 @@ private _enyUnits = [] call LMO_fn_garSpawner;
 				};
 			},
 			1,
-			[_hvt,_enyUnits,_tasks]
+			[_hvt,_enyUnits,_tasks,_isRunner]
 		] call CBA_fnc_addPerFrameHandler;
 	},
 	[_hvt,_enyUnits,_tasks],

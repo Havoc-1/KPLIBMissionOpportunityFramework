@@ -23,6 +23,6 @@ LMO_mTimerStr = [LMO_mTimer, "MM:SS"] call BIS_fnc_secondsToString;
 LMO_MkrName setMarkerColor _color;
 LMO_Mkr setMarkerColor _color;
 LMO_Mkr setMarkerPos _mkrPos;
-if (_mkrNamePos == true) then {LMO_MkrName setMarkerPos _mkrPos};
+if (_mkrNamePos) then {LMO_MkrName setMarkerPos _mkrPos};
 LMO_Mkr setMarkerSize [_mkrSize,_mkrSize];
 LMO_Mkr setMarkerBrush _mkrBrush;

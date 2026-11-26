@@ -72,7 +72,7 @@ private _eCount = 0;
 		params ["_eCount","_sqdSize","_eGrp","_outfit","_gar","_pos","_rad"];
 		[format ["%1 Enemies spawned.", count units _eGrp],LMO_Debug] call LMO_fn_rptSysChat;
 
-		if (_gar == true) then {
+		if (_gar) then {
 			//[getPos LMO_spawnBldg, LMO_bTypes, (units _eGrp), 30, 1, true, true] call ace_ai_fnc_garrison;
 			[_pos, LMO_bTypes, (units _eGrp), _rad, 1, true, true] call ace_ai_fnc_garrison;
 			//diag_log format ["[LMO] [Garrison] Units Garrisoned. Pos: %1, Units: %2, Rad: %3",_pos,count units _eGrp, _rad];
@@ -107,7 +107,7 @@ private _eCount = 0;
 		}forEach units _eGrp;
 
 		//VCOM will stop the AI squad from responding to calls for backup.
-		if (LMO_VCOM_On == true) then {
+		if (LMO_VCOM_On) then {
 			_eGrp setVariable ["VCM_NORESCUE",true];
 			_eGrp setVariable ["VCM_DisableForm",true];
 		};

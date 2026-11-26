@@ -20,7 +20,7 @@
 				
 				//Adds all enabled missions to mission array
 				{
-					if (_x == true) then {_missions pushback (_forEachIndex + 1)};
+					if (_x) then {_missions pushback (_forEachIndex + 1)};
 				}forEach LMO_Missions;
 
 				//Exits LMO if no missions are enabled
